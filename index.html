@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Sınıf Toplama Testi</title>
+    <!-- Tailwind CSS CDN --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Ana stil ayarları */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #3a3a3a; /* Görseldeki gibi koyu arka plan */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        /* Test kutusu */
+        .quiz-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: #2b2b2b; /* Görseldeki daha koyu iç fon */
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border: 4px solid #7f5539; /* Kenarlık kahverengi ve daha kalın yapıldı */
+        }
+
+        /* Başlık alanı */
+        .header-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px; /* Soru metniyle arayı aç */
+        }
+
+        /* İlerleme çubuğu (kalemler) */
+        .progress-bar-pens {
+            display: flex;
+            gap: 8px; /* Kalemler arası boşluk */
+        }
+
+        .pen-icon {
+            width: 24px; /* Kalem boyutu */
+            height: 24px;
+            fill: #b3b3b3; /* Varsayılan gri kalem rengi */
+        }
+        .pen-icon.filled {
+            fill: #f5c76c; /* Dolu (sarı) kalem rengi */
+        }
+        .pen-icon.wrong {
+            fill: #e74c3c; /* Yanlış (kırmızı) kalem rengi */
+        }
+
+
+        /* Soru sayacı */
+        .question-counter {
+            background-color: #27ae60; /* Görseldeki yeşil tonu */
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.9rem; /* Daha küçük font */
+        }
+
+        /* Soru metni */
+        .question-text {
+            color: #ffffff;
+            font-size: 1.75rem; /* 28px - Görseldeki gibi daha büyük */
+            font-weight: 700;
+            text-align: center;
+            margin-top: 20px; /* Üst boşluk */
+            margin-bottom: 40px; /* Alt boşluk */
+            min-height: 100px;
+            line-height: 1.3; /* Satır aralığı */
+        }
+
+        /* Seçenek kutuları */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        /* Tekil seçenek butonu */
+        .option-button {
+            border: none;
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 1.35rem; /* 22px - Görseldeki gibi daha büyük */
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Hafif gölge */
+        }
+
+        .option-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Seçenek renkleri (görseldeki gibi) */
+        .option-1 { background-color: #3b82f6; } /* Blue */
+        .option-2 { background-color: #ec4899; } /* Pink */
+        .option-3 { background-color: #22c55e; } /* Green */
+        .option-4 { background-color: #f97316; } /* Orange */
+
+        /* Cevap verildiğinde butonların durumu */
+        .option-button.disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .option-button.correct {
+            background-color: #27ae60; /* Doğru cevap için yeşil */
+        }
+        .option-button.incorrect {
+            background-color: #c0392b; /* Yanlış cevap için kırmızı */
+        }
+
+        /* Geri bildirim (Doğru/Yanlış) */
+        .feedback-toast {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 32px;
+            border-radius: 16px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            z-index: 100;
+            transition: bottom 0.3s ease-out;
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .feedback-toast.show {
+            bottom: 30px;
+        }
+
+        .feedback-correct {
+            background-color: #22c55e; /* Green */
+        }
+
+        .feedback-incorrect {
+            background-color: #ef4444; /* Red */
+        }
+
+        /* Sonuç ekranı */
+        .results-modal {
+            display: none; /* JS ile açılacak */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            width: 100%;
+            max-width: 500px;
+            background-color: #2b2b2b; /* Test kutusuyla aynı arka plan */
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border: 4px solid #7f5539; /* Kenarlık kahverengi ve daha kalın yapıldı */
+        }
+
+        .star-container {
+            display: flex;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .star {
+            width: 60px;
+            height: 60px;
+            fill: #6a6a6a; /* Boş yıldız rengi */
+            transition: fill 0.3s ease;
+        }
+
+        .star.filled {
+            fill: #facc15; /* Sarı dolu yıldız */
+        }
+
+        #restart-button {
+            background-color: #f97316; /* Orange */
+            color: white;
+            font-weight: 700;
+            padding: 12px 32px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        #restart-button:hover {
+            background-color: #ea580c;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Test Ana Kutusu --><div id="quiz-container" class="quiz-container">
+        <!-- Başlık Alanı --><div class="header-area">
+            <!-- İlerleme Çubuğu (Kalemler) --><div id="progress-bar-pens" class="progress-bar-pens">
+                <!-- JS ile 4 kalem eklenecek --></div>
+            <!-- Soru Sayacı --><div id="question-counter" class="question-counter">1/16</div>
+        </div>
+
+        <!-- Soru Metni --><div id="question-text" class="question-text">
+            Soru yükleniyor...
+        </div>
+
+        <!-- Seçenekler --><div id="options-grid" class="options-grid">
+            <button id="opt1" class="option-button option-1"></button>
+            <button id="opt2" class="option-button option-2"></button>
+            <button id="opt3" class="option-button option-3"></button>
+            <button id="opt4" class="option-button option-4"></button>
+        </div>
+    </div>
+
+    <!-- Sonuç Ekranı (Gizli) --><div id="results-modal" class="results-modal">
+        <h2 class="text-3xl font-bold">Test Bitti!</h2>
+        <div class="star-container">
+            <!-- Yıldız SVG'si --><svg id="star1" class="star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>
+            <svg id="star2" class="star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>
+            <svg id="star3" class="star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27z"/></svg>
+        </div>
+        <div class="text-2xl font-semibold mb-6">
+            Sonuç: <span id="score-text">16</span> sorudan <span id="correct-count">0</span> doğru!
+        </div>
+        <button id="restart-button">Yeniden Başla</button>
+    </div>
+
+    <!-- Geri Bildirim Toast Mesajı (Gizli) --><div id="feedback-toast" class="feedback-toast"></div>
+
+
+    <script>
+        // --- SORU BANKASI (Öncekiyle aynı, değiştirilmedi) ---
+        const questions = [
+            {
+                question: "9645 + ___ = 12398 Verilmeyen toplanan kaçtır?",
+                options: ["2743", "2753", "2763", "2773"],
+                answer: "2753" // 12398 - 9645 = 2753
+            },
+            {
+                question: "6788 + 3565 işleminin sonucunun rakamları toplamı kaçtır?",
+                options: ["10", "11", "12", "15"],
+                answer: "12" 
+            },
+            {
+                question: "3566 + 1250 > A eşitsizliğine göre A yerine gelebilecek en büyük sayı kaçtır?",
+                options: ["4800", "4815", "4816", "4817"],
+                answer: "4815" 
+            },
+            {
+                question: "Yemişli köyü 1250, Hasanpaşa köyü 2550, Güz köyü 4325 nüfusludur. Üç köyün toplam nüfusu kaçtır?",
+                options: ["8125", "8280", "9005", "9155"],
+                answer: "8125" 
+            },
+            {
+                question: "1368 + 4793 + ABCD = 8458 işleminde ABCD sayısının rakamları toplamı kaçtır?",
+                options: ["16", "18", "19", "20"],
+                answer: "20" 
+            },
+            {
+                question: "Bir toplama işleminde 2. toplanan, 1. toplanan olan 5785'ten 1200 fazladır. Bu işlemin sonucu kaçtır?",
+                options: ["11600", "12680", "12770", "13000"],
+                answer: "12770" 
+            },
+            {
+                question: "5665 + 3250 = 4200 + ? eşitliğinde '?' yerine gelmesi gereken sayının rakamları toplamı kaçtır?",
+                options: ["17", "18", "19", "20"],
+                answer: "17" 
+            },
+            {
+                question: "5847 + 2468 işleminin sonucu en yakın yüzlüğe yuvarlanarak tahmin ediliyor. Tahmini sonuç kaçtır?",
+                options: ["8300", "8500", "8700", "8755"],
+                answer: "8300" 
+            },
+            {
+                question: "5 binlik + 6 yüzlük + 3 onluk + 8 birlik (A) ve 3 binlik + 8 onluk + 9 birlik (B) sayılarının toplamı (A+B) kaçtır?",
+                options: ["7776", "8027", "8640", "8727"],
+                answer: "8727" 
+            },
+            {
+                question: "5463 + A = 6928 işleminde A sayısını en yakın onluğa yuvarlayarak (Tahmin) bulun. Gerçek sonuç ile tahmin arasındaki fark kaçtır?",
+                options: ["1", "2", "5", "7"],
+                answer: "2"
+            },
+            {
+                question: "2566 + □ = 4858 ve □ + △ = 5225 ise △ sembolü hangi sayıya eşittir?",
+                options: ["2500", "2800", "2930", "2933"],
+                answer: "2933" 
+            },
+            {
+                question: "Okulumuzda 1250 kız öğrenci, kız öğrenci sayısından 400 fazla erkek öğrenci vardır. Okulumuzda toplam kaç öğrenci vardır?",
+                options: ["1650", "2500", "2900", "3000"],
+                answer: "2900" 
+            },
+            {
+                question: "6, 9, 0, 3, 5 rakamlarını birer kez kullanarak yazılacak 5 basamaklı en büyük ve en küçük sayıların toplamı kaçtır?",
+                options: ["98665", "127099", "132565", "147787"],
+                answer: "127099" 
+            },
+            {
+                question: "4250 + ABCD = 9586 toplama işleminde verilmeyen ABCD sayısı kaçtır?",
+                options: ["4350", "5330", "5336", "6350"],
+                answer: "5336" 
+            },
+            {
+                question: "1660 ile 1668 arasındaki çift sayıların toplamı kaçtır? (Sayılar dahil değil)",
+                options: ["3326", "4990", "4992", "5000"],
+                answer: "4992" 
+            },
+            {
+                question: "Üç terimli bir toplama işleminde 1. terim 550, 2. terim 480 artırılıyor. 3. terim ise 680 azaltılıyor. Toplam nasıl değişir?",
+                options: ["350 azalır", "350 artar", "610 azalır", "610 artar"],
+                answer: "350 artar" 
+            }
+        ];
+
+        // --- DOM ELEMENTLERİ ---
+        const quizContainer = document.getElementById('quiz-container');
+        const progressBarPens = document.getElementById('progress-bar-pens'); // Kalem ilerleme çubuğu
+        const questionCounter = document.getElementById('question-counter');
+        const questionText = document.getElementById('question-text');
+        const optionsGrid = document.getElementById('options-grid');
+        const optionButtons = [
+            document.getElementById('opt1'),
+            document.getElementById('opt2'),
+            document.getElementById('opt3'),
+            document.getElementById('opt4')
+        ];
+        const feedbackToast = document.getElementById('feedback-toast');
+        const resultsModal = document.getElementById('results-modal');
+        const scoreText = document.getElementById('score-text');
+        const correctCount = document.getElementById('correct-count');
+        const stars = [
+            document.getElementById('star1'),
+            document.getElementById('star2'),
+            document.getElementById('star3')
+        ];
+        const restartButton = document.getElementById('restart-button');
+        // Can göstergesi kaldırıldı, görselde yok.
+
+        // --- TEST DEĞİŞKENLERİ ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lives = 4; // Can sayısı korunuyor
+        const totalQuestions = questions.length;
+
+        // --- FONKSİYONLAR ---
+
+        // Testi başlatan fonksiyon
+        function startQuiz() {
+            // İlerleme çubuğu kalemlerini oluştur
+            progressBarPens.innerHTML = '';
+            for (let i = 0; i < lives; i++) { // Can sayısı kadar kalem
+                const pen = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                pen.setAttribute("class", "pen-icon filled"); // Başlangıçta hepsi dolu
+                pen.setAttribute("viewBox", "0 0 24 24");
+                pen.innerHTML = `<path d="M14.06 9.04l-7.19 7.19-1.92-1.92 7.19-7.19L14.06 9.04zm3.05-3.05a1.5 1.5 0 00-2.12 0l-1.06 1.06 2.12 2.12 1.06-1.06a1.5 1.5 0 000-2.12zM2.01 21.01v-3.79l9.58-9.58 3.79 3.79-9.58 9.58H2.01z"/>`; // Kalem ikonu SVG path'i
+                progressBarPens.appendChild(pen);
+            }
+            loadQuestion();
+        }
+
+        // Yeni fonksiyon: Kalem ilerleme çubuğunu güncelle
+        function updateProgressBarPens() {
+            const penIcons = progressBarPens.querySelectorAll('.pen-icon');
+            penIcons.forEach((pen, index) => {
+                if (index < lives) {
+                    pen.classList.remove('wrong');
+                    pen.classList.add('filled');
+                } else {
+                    pen.classList.remove('filled');
+                    pen.classList.add('wrong'); // Kaybedilen can için kırmızı kalem
+                }
+            });
+        }
+
+        // Yeni soru yükle
+        function loadQuestion() {
+            // Test bittiyse veya can kalmadıysa sonuçları göster
+            if (currentQuestionIndex >= totalQuestions || lives <= 0) {
+                showResults();
+                return;
+            }
+
+            // Seçenekleri tekrar tıklanabilir yap ve renkleri sıfırla
+            enableOptions();
+            optionButtons.forEach(button => {
+                button.classList.remove('correct', 'incorrect');
+            });
+
+            // Soru bilgilerini al
+            const currentQuestion = questions[currentQuestionIndex];
+
+            // Arayüzü güncelle
+            questionCounter.textContent = `${currentQuestionIndex + 1}/${totalQuestions}`;
+            questionText.textContent = currentQuestion.question;
+
+            // Seçenekleri karıştır (opsiyonel ama iyi bir pratik)
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+
+            optionButtons.forEach((button, index) => {
+                button.textContent = shuffledOptions[index];
+                button.onclick = () => selectOption(button, shuffledOptions[index], currentQuestion.answer);
+            });
+            
+            // Kalem ilerleme çubuğunu güncelle
+            updateProgressBarPens();
+        }
+
+        // Diziyi karıştırma fonksiyonu (Fisher-Yates algoritması)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // Bir seçenek seçildiğinde
+        function selectOption(selectedButton, selectedAnswer, correctAnswer) {
+            // Seçenekleri devre dışı bırak
+            disableOptions();
+            
+            const isCorrect = (selectedAnswer === correctAnswer);
+
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('correct'); // Doğru cevabı yeşil yap
+                showFeedback('Doğru!', true);
+            } else {
+                lives--; // Can azalt
+                selectedButton.classList.add('incorrect'); // Yanlış cevabı kırmızı yap
+                // Doğru cevabı bul ve vurgula
+                optionButtons.forEach(button => {
+                    if (button.textContent === correctAnswer) {
+                        button.classList.add('correct');
+                    }
+                });
+                showFeedback('Yanlış!', false);
+            }
+
+            // Kalem ilerleme çubuğunu güncelle (can değiştiği için)
+            updateProgressBarPens();
+
+            // Bir sonraki soruya geçiş için bekle
+            setTimeout(() => {
+                hideFeedback();
+                currentQuestionIndex++;
+                // Can kalmadıysa veya tüm sorular bittiyse sonuçları göster
+                if (lives <= 0 || currentQuestionIndex >= totalQuestions) {
+                    showResults();
+                } else {
+                    loadQuestion();
+                }
+            }, 1500); // 1.5 saniye bekle
+        }
+
+        // Geri bildirim göster
+        function showFeedback(message, isCorrect) {
+            feedbackToast.textContent = message;
+            feedbackToast.classList.remove('feedback-correct', 'feedback-incorrect');
+            if (isCorrect) {
+                feedbackToast.classList.add('feedback-correct');
+            } else {
+                feedbackToast.classList.add('feedback-incorrect');
+            }
+            feedbackToast.classList.add('show');
+        }
+
+        // Geri bildirimi gizle
+        function hideFeedback() {
+            feedbackToast.classList.remove('show');
+        }
+
+        // Seçenekleri devre dışı bırak
+        function disableOptions() {
+            optionButtons.forEach(button => {
+                button.classList.add('disabled');
+            });
+        }
+
+        // Seçenekleri etkinleştir
+        function enableOptions() {
+            optionButtons.forEach(button => {
+                button.classList.remove('disabled');
+            });
+        }
+
+        // Sonuçları göster
+        function showResults() {
+            quizContainer.style.display = 'none'; // Testi gizle
+            resultsModal.style.display = 'flex'; // Sonuçları göster
+
+            const resultsTitle = resultsModal.querySelector('h2');
+            if (lives <= 0) {
+                resultsTitle.textContent = "Oyun Bitti!";
+            } else {
+                resultsTitle.textContent = "Test Bitti!";
+            }
+
+            // Skoru yazdır
+            scoreText.textContent = totalQuestions;
+            correctCount.textContent = score;
+
+            // Yıldızları hesapla
+            const scorePercent = (score / totalQuestions) * 100;
+            
+            stars.forEach(star => star.classList.remove('filled')); // Önce tüm yıldızları temizle
+
+            if (scorePercent >= 80) { // 3 Yıldız (Örn: 16 soruda 13+)
+                stars[0].classList.add('filled');
+                stars[1].classList.add('filled');
+                stars[2].classList.add('filled');
+            } else if (scorePercent >= 50) { // 2 Yıldız (Örn: 16 soruda 8-12)
+                stars[0].classList.add('filled');
+                stars[1].classList.add('filled');
+            } else if (score > 0) { // 1 Yıldız (Örn: 16 soruda 1-7)
+                stars[0].classList.add('filled');
+            }
+            // 0 doğru ise hiç yıldız yanmaz
+        }
+
+        // Yeniden Başla Butonu
+        restartButton.onclick = () => {
+            location.reload(); // Sayfayı yeniden yükle
+        };
+
+        // --- Testi Başlat ---
+        document.addEventListener('DOMContentLoaded', startQuiz);
+
+    </script>
+</body>
+</html>
